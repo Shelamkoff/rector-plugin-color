@@ -10,6 +10,6 @@ This package uses [`@shelamkoff/rector-renderer-color`](https://github.com/Shela
 - `@shelamkoff/rector-plugin-color` — JavaScript module and TypeScript declarations.
 - `@shelamkoff/rector-plugin-color/styles.css` — Stylesheet.
 
-[Original color source and integration tests](https://github.com/Shelamkoff/rector-distribution/tree/738f6958baefc862f97d9ccd217af6fab79353fd/inline-plugins/color)
+[Package source](./src) · [Integration tests](https://github.com/Shelamkoff/editor/tree/master/docs/tests/integration)
 
 [MIT license](LICENSE)

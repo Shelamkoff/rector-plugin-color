@@ -1,4 +1,6 @@
-/** Create the immutable inline color-swatch widget definition.\n * @returns {import('../plugin-kit/types.js').InlinePluginDefinition<{value:string}>}\n */
-export function createColorSwatchPlugin(): import("@shelamkoff/rector-model/plugin-kit/types.js").InlinePluginDefinition<{
+/** Create the immutable inline color-swatch widget definition.\n * @returns {InlinePluginDefinition<SwatchData>}\n */
+export function createColorSwatchPlugin(): InlinePluginDefinition<SwatchData>;
+export type SwatchData = {
     value: string;
-}>;
+};
+import type { InlinePluginDefinition } from '@shelamkoff/rector-model/plugin-kit/types.js';
