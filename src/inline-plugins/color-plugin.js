@@ -1,5 +1,5 @@
 // @ts-check
-/** @import { InlinePluginDefinition, InlinePopupHandle } from '../plugin-kit/types' */
+/** @import { InlinePluginDefinition, InlinePopupHandle } from '@shelamkoff/rector-model/plugin-kit/types' */
 /** @typedef {{value: string}} SwatchData */
 import { colorPickerStylesUrl, hsvToHex, parseColorInput } from '@shelamkoff/color-picker'
 import { createOwnedColorPicker } from '../shared/colorPickerRealm.js'
