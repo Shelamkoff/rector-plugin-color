@@ -135,7 +135,7 @@ export function createColorSwatchPlugin(){
             picker.open(canonical.value)
             /** @param {KeyboardEvent} event */
             const onKeyDown=event=>{
-              if(event.key!=='Escape')return
+              if(event.key!=='Escape'||event.isComposing||event.keyCode===229)return
               event.preventDefault()
               event.stopPropagation()
               handle?.close()
@@ -174,7 +174,7 @@ export function createColorSwatchPlugin(){
             open()
           },{signal:context.signal})
           span.addEventListener('keydown',event=>{
-            if(readOnly)return
+            if(readOnly||event.isComposing||event.keyCode===229)return
             if(event.key==='Escape'&&popupHandle){
               event.preventDefault()
               event.stopPropagation()
