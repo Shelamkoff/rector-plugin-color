@@ -1,6 +1,6 @@
 {
   "name": "@shelamkoff/rector-plugin-color",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "type": "module",
   "license": "MIT",
   "files": [
@@ -32,9 +32,9 @@
     "./styles.css": "./src/styles/inline-plugins/color.css"
   },
   "dependencies": {
-    "@shelamkoff/color-picker": "^1.1.0",
-    "@shelamkoff/rector-model": "2.0.1",
-    "@shelamkoff/rector-renderer-color": "2.0.1"
+    "@shelamkoff/color-picker": "^1.2.2",
+    "@shelamkoff/rector-model": "2.0.2",
+    "@shelamkoff/rector-renderer-color": "2.0.2"
   },
   "devDependencies": {
     "jsdom": "27.4.0"
