@@ -94,34 +94,42 @@ export function createColorSwatchPlugin(){
             }
           }
 
+          const canEdit=()=>!dead&&!destroyed&&!readOnly&&!context.signal.aborted
+            &&!runtimeContext.signal.aborted&&span.isConnected&&span.ownerDocument===document
+            &&!context.isReadOnly()
           const open=()=>{
-            if(readOnly||dead)return
+            if(!canEdit())return
             popupHandle?.close()
+            if(!canEdit()||popupHandle)return
             const canonical=readCanonical()
-            if(!canonical)return
-            let committed=false
+            if(!canonical||!canEdit())return
+            let committed=false,closed=false
             /** @type {InlinePopupHandle | null} */
             let handle=null
             const picker=createOwnedColorPicker(document,{
               onApply(cssColor){
+                if(closed)return
+                if(!canEdit()){handle?.close();return}
                 const next=displayValue(cssColor)
                 let focusAcquired=false
                 const noteFocus=()=>{focusAcquired=true}
                 document.addEventListener('focusin',noteFocus,true)
                 try{
-                  context.updateData(()=>({value:next}))
-                  committed=true
+                  let accepted=false
+                  context.updateData(()=>{accepted=true;return {value:next}})
+                  committed=accepted
                   handle?.close()
                 }finally{
                   document.removeEventListener('focusin',noteFocus,true)
                 }
                 // A commit observer can acquire and release focus during Apply.
                 // Only uninterrupted completion returns focus to the swatch.
-                if(!focusAcquired&&!popupHandle&&!dead&&!readOnly&&span.isConnected&&span.ownerDocument===document)span.focus()
+                if(committed&&!focusAcquired&&!popupHandle&&canEdit())span.focus()
               },
               // Preview the value only. A formatter toggle must not resize
               // the anchor and flip the popup to the opposite side of it.
               onChange(cssColor){
+                if(closed||!canEdit())return
                 const next=displayValue(cssColor)
                 dot.style.backgroundColor=next
                 label.textContent=next
@@ -135,11 +143,11 @@ export function createColorSwatchPlugin(){
             picker.open(canonical.value)
             /** @param {KeyboardEvent} event */
             const onKeyDown=event=>{
-              if(event.key!=='Escape'||event.isComposing||event.keyCode===229)return
+              if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||event.keyCode===229)return
               event.preventDefault()
               event.stopPropagation()
               handle?.close()
-              if(!dead&&!readOnly&&span.isConnected)span.focus()
+              if(canEdit())span.focus()
             }
             /** @param {FocusEvent} event */
             const onFocusOut=event=>{
@@ -150,16 +158,19 @@ export function createColorSwatchPlugin(){
             surface.addEventListener('focusout',onFocusOut)
             surface.addEventListener('keydown',onKeyDown,true)
             handle=runtimeContext.showPopup(span,surface,()=>{
+              closed=true
               if(popupHandle===handle)popupHandle=null
               surface.removeEventListener('focusout',onFocusOut)
               surface.removeEventListener('keydown',onKeyDown,true)
               try{
                 if(!committed&&!dead&&!context.signal.aborted){
                   const current=readCanonical()
-                  if(current)project(current)
+                  project(current??data)
                 }
               }finally{picker.destroy()}
             })
+            if(closed)return
+            if(!canEdit()){handle.close();return}
             popupHandle=handle
             // The popup is mounted after the editor's last block. Start Tab
             // navigation inside it, including the native picker in an iframe.
@@ -168,13 +179,13 @@ export function createColorSwatchPlugin(){
           }
 
           span.addEventListener('click',event=>{
-            if(readOnly)return
+            if(!canEdit())return
             event.preventDefault()
             event.stopPropagation()
             open()
           },{signal:context.signal})
           span.addEventListener('keydown',event=>{
-            if(readOnly||event.isComposing||event.keyCode===229)return
+            if(!canEdit()||event.defaultPrevented||event.isComposing||event.keyCode===229)return
             if(event.key==='Escape'&&popupHandle){
               event.preventDefault()
               event.stopPropagation()
@@ -194,7 +205,7 @@ export function createColorSwatchPlugin(){
             element:span,
             update(next){if(!dead)project(next)},
             setReadOnly(value){readOnly=value;if(value)popupHandle?.close();project(data)},
-            focus(){if(!dead&&!readOnly)span.focus()},
+            focus(){if(canEdit())span.focus()},
             destroy(){dead=true;popupHandle?.close();popupHandle=null},
           }
         },

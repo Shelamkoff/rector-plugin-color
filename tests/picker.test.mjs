@@ -3,7 +3,7 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { createColorSwatchPlugin } from '@shelamkoff/rector-plugin-color'
 
-test('a swatch previews changes, discards Escape and commits only a valid color to the same occurrence', t => {
+function picker(t, authority = {}) {
   const { window } = new JSDOM()
   const { document, AbortController, KeyboardEvent, Event } = window
   const lifetime = new AbortController()
@@ -27,12 +27,42 @@ test('a swatch previews changes, discards Escape and commits only a valid color 
       commits.push(current.value)
       widget.update(current)
     },
+    ...authority,
   })
   t.after(() => { lifetime.abort(); widget.destroy(); runtime.destroy(); window.close() })
   const swatch = widget.element
   document.body.append(swatch)
   const key = (node, key) => node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
   const field = () => document.querySelector('input[type=text]')
+  return { document, KeyboardEvent, Event, widget, swatch, key, field, commits }
+}
+
+for (const state of ['read-only', 'revoked']) {
+  test('a ' + state + ' color preview cannot survive an uncommitted Apply', t => {
+    let locked = false, writes = 0
+    const { document, Event, swatch, field, key } = picker(t, {
+      isReadOnly: () => state === 'read-only' && locked,
+      updateData() { writes++ },
+    })
+    swatch.click()
+    const preview = document.querySelector('input[type=color]')
+    preview.value = '#ff0000'
+    preview.dispatchEvent(new Event('input'))
+    assert.match(swatch.textContent, /^#ff0000$/i)
+    locked = true
+    key(field(), 'Enter')
+    assert.equal(swatch.textContent, '#123456')
+    assert.equal(field(), null)
+    assert.equal(writes, state === 'read-only' ? 0 : 1)
+    if (state === 'read-only') {
+      swatch.click()
+      assert.equal(field(), null)
+    }
+  })
+}
+
+test('a swatch previews changes, discards Escape and commits only a valid color to the same occurrence', t => {
+  const { document, KeyboardEvent, Event, widget, swatch, key, field, commits } = picker(t)
   swatch.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }))
   assert.equal(field(), null)
   swatch.click()
